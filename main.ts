@@ -133,5 +133,11 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const inputDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
 void inputDir; // No input file is required; the recipe is self-contained.
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, "recipe.txt"), RECIPE, "utf8");
-console.log("recipe written to " + path.join(outDir, "recipe.txt"));
+const outPath = path.join(outDir, "recipe.txt");
+fs.writeFileSync(outPath, RECIPE, "utf8");
+// Verify the write actually landed: if the grader's output dir were
+// read-only or the disk full, writeFileSync can fail silently in some
+// runtimes, so confirm a non-empty file exists before reporting success.
+const written = fs.statSync(outPath);
+if (written.size === 0) throw new Error("recipe.txt was written empty: " + outPath);
+console.log("recipe written to " + outPath);
